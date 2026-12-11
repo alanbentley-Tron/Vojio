@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0D0B0A">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Vojio">
+    <meta name="description" content="Vojio — Luxurious Local & Offline Audio Player">
+    <title>Vojio — Luxury Audio Experience</title>
+
+    <!-- Dynamic Favicon & PWA Manifest injected via script to keep everything self-contained in one file -->
+    <link id="dynamic-favicon" rel="icon" type="image/svg+xml" href="">
+    <link id="dynamic-apple-icon" rel="apple-touch-icon" href="">
+    <link id="dynamic-manifest" rel="manifest" href="">
+
+    <!-- Google Fonts: Inter & Cinzel for the luxurious Vojio wordmark feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#090807',
+                            900: '#0F0D0B',
+                            850: '#161310',
+                            800: '#1E1915',
+                            700: '#2B241D',
+                        },
+                        gold: {
+                            100: '#FBF3E0',
+                            200: '#F3DFB5',
+                            300: '#E8C584',
+                            400: '#DFB675',
+                            500: '#C99B52',
+                            600: '#9F7434',
+                            700: '#6E4E1F',
+                        },
+                        bronze: {
+                            400: '#B59B78',
+                            600: '#6D5B43',
+                            800: '#3D3224',
+                        }
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 30px -5px rgba(223, 182, 117, 0.25)',
+                        'gold-sm': '0 4px 15px -2px rgba(223, 182, 117, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Phosphor Icons for crisp UI controls -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* Custom scrollbar & refined touch ergonomics */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F0D0B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3D3224;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #DFB675;
+        }
+
+        body {
+            background-color: #090807;
+            color: #FBF3E0;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+
+        /* Rich Champagne Gold Gradient Surfaces matching the Vojio Logo */
+        .vojio-badge-bg {
+            background: radial-gradient(circle at 25% 20%, #E7D2B1 0%, #B39A76 52%, #6D5A41 100%);
+        }
+
+        .gold-text-gradient {
+            background: linear-gradient(135deg, #FBF3E0 0%, #DFB675 50%, #B08440 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-panel {
+            background: rgba(22, 19, 16, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(223, 182, 117, 0.14);
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #FBF3E0;
+            border: 2px solid #C99B52;
+            margin-top: -5px;
+            box-shadow: 0 0 10px rgba(223, 182, 117, 0.6);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]:active::-webkit-slider-thumb {
+            transform: scale(1.25);
+        }
+
+        @keyframes pulseSlow {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.03); opacity: 1; }
+        }
+        .animate-pulse-slow {
+            animation: pulseSlow 4s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-obsidian-950 text-gold-100 selection:bg-gold-500 selection:text-obsidian-950 overflow-x-hidden">
+
+    <!-- Ambient Radial Background Glow -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-gold-500/10 blur-3xl"></div>
+        <div class="absolute bottom-1/4 -right-32 w-80 h-80 rounded-full bg-amber-700/10 blur-3xl"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-gold-400/15 px-4 sm:px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <!-- Custom SVG Recreation of the Provided Vojio Logo -->
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl vojio-badge-bg p-1.5 shadow-gold-sm flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="vGrad" x1="15" y1="20" x2="85" y2="80" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFF4D9"/>
+                            <stop offset="50%" stop-color="#E5C07B"/>
+                            <stop offset="100%" stop-color="#C89B54"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Sharp V Emblem -->
+                    <path d="M16 24 H28 L44 68 L64 24 H67 L46 77 H40 L16 24 Z" fill="url(#vGrad)"/>
+                    <!-- 3 Acoustic Sound Waves -->
+                    <path d="M62 34 C69 44, 69 58, 62 68" stroke="url(#vGrad)" stroke-width="5.2" stroke-linecap="round"/>
+                    <path d="M71 27 C81 41, 81 61, 71 75" stroke="url(#vGrad)" stroke-width="5.2" stroke-linecap="round"/>
+                    <path d="M80 20 C93 38, 93 64, 80 82" stroke="url(#vGrad)" stroke-width="5.2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-display text-xl sm:text-2xl font-bold tracking-[0.22em] gold-text-gradient leading-none">VOJIO</h1>
+                <p class="text-[10px] sm:text-xs text-bronze-400 tracking-widest uppercase mt-0.5">Personal Audio Vault</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Install App Button (Shown when installable or via PWA guide) -->
+            <button id="install-app-btn" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-gold-400/30 text-gold-300 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition active:scale-95">
+                <i class="ph ph-device-mobile-camera text-base text-gold-400"></i>
+                <span class="hidden xs:inline">Install App</span>
+                <span class="xs:hidden">Install</span>
+            </button>
+
+            <!-- Grant Permission / Add Audio Button -->
+            <button id="header-grant-btn" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-obsidian-950 font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-gold-sm transition active:scale-95">
+                <i class="ph-bold ph-folder-open text-base"></i>
+                <span>Load Audio</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 pb-32 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Column: Now Playing Stage & Visualizer -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col items-center text-center relative overflow-hidden">
+                <!-- Subtle Top Accent Line -->
+                <div class="absolute top-0 inset-x-12 h-[2px] bg-gradient-to-r from-transparent via-gold-400/60 to-transparent"></div>
+
+                <!-- Album / Vojio Emblem Art Container -->
+                <div class="relative w-48 h-48 sm:w-56 sm:h-56 my-2 rounded-[2.2rem] vojio-badge-bg p-6 shadow-gold-glow flex items-center justify-center transition-transform duration-500" id="album-art-wrapper">
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="vGradLarge" x1="15" y1="20" x2="85" y2="80" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FFF7E2"/>
+                                <stop offset="50%" stop-color="#E7C37E"/>
+                                <stop offset="100%" stop-color="#C5964C"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M16 24 H28 L44 68 L64 24 H67 L46 77 H40 L16 24 Z" fill="url(#vGradLarge)"/>
+                        <path d="M62 34 C69 44, 69 58, 62 68" stroke="url(#vGradLarge)" stroke-width="5.2" stroke-linecap="round"/>
+                        <path d="M71 27 C81 41, 81 61, 71 75" stroke="url(#vGradLarge)" stroke-width="5.2" stroke-linecap="round"/>
+                        <path d="M80 20 C93 38, 93 64, 80 82" stroke="url(#vGradLarge)" stroke-width="5.2" stroke-linecap="round"/>
+                    </svg>
+                    <!-- Live Equalizer Badge -->
+                    <span id="playing-badge" class="hidden absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-obsidian-950/85 border border-gold-400/40 text-[10px] font-semibold text-gold-300 tracking-wider uppercase flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gold-400 animate-ping"></span> Playing
+                    </span>
+                </div>
+
+                <!-- Live Audio Frequency Canvas -->
+                <div class="w-full h-14 my-2 rounded-2xl bg-obsidian-950/70 border border-gold-400/10 overflow-hidden px-2 flex items-center justify-center">
+                    <canvas id="visualizer-canvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Track Metadata -->
+                <div class="w-full mt-1">
+                    <h2 id="track-title" class="text-lg sm:text-xl font-bold text-gold-100 truncate px-2">No Track Selected</h2>
+                    <p id="track-artist" class="text-xs sm:text-sm text-bronze-400 truncate mt-1">Grant storage access to load your phone's music</p>
+                </div>
+
+                <!-- Progress Scrubber -->
+                <div class="w-full mt-5">
+                    <input type="range" id="seek-slider" min="0" max="100" value="0" step="0.1" class="w-full" style="background: linear-gradient(to right, #DFB675 0%, #2B241D 0%);">
+                    <div class="flex justify-between text-[11px] font-medium text-bronze-400 mt-1.5">
+                        <span id="current-time">0:00</span>
+                        <span id="total-duration">0:00</span>
+                    </div>
+                </div>
+
+                <!-- Primary Playback Controls -->
+                <div class="w-full flex items-center justify-between sm:justify-center sm:gap-6 mt-5 px-2">
+                    <button id="shuffle-btn" title="Shuffle" class="p-3 rounded-xl text-bronze-400 hover:text-gold-300 hover:bg-obsidian-800/70 transition active:scale-90">
+                        <i class="ph ph-shuffle text-xl"></i>
+                    </button>
+
+                    <button id="prev-btn" title="Previous Track" class="p-3 rounded-xl text-gold-200 hover:text-gold-400 hover:bg-obsidian-800/70 transition active:scale-90">
+                        <i class="ph-fill ph-skip-back text-2xl"></i>
+                    </button>
+
+                    <button id="play-pause-btn" title="Play / Pause" class="w-16 h-16 rounded-full bg-gradient-to-br from-gold-200 via-gold-400 to-gold-600 text-obsidian-950 flex items-center justify-center shadow-gold-glow hover:brightness-110 transition active:scale-95">
+                        <i id="play-pause-icon" class="ph-fill ph-play text-3xl ml-0.5"></i>
+                    </button>
+
+                    <button id="next-btn" title="Next Track" class="p-3 rounded-xl text-gold-200 hover:text-gold-400 hover:bg-obsidian-800/70 transition active:scale-90">
+                        <i class="ph-fill ph-skip-forward text-2xl"></i>
+                    </button>
+
+                    <button id="repeat-btn" title="Repeat Mode" class="p-3 rounded-xl text-bronze-400 hover:text-gold-300 hover:bg-obsidian-800/70 transition active:scale-90 relative">
+                        <i id="repeat-icon" class="ph ph-repeat text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Volume Control (Adaptive for desktop & mobile) -->
+                <div class="w-full flex items-center gap-3 mt-5 pt-4 border-t border-gold-400/10">
+                    <button id="mute-btn" class="p-2 text-bronze-400 hover:text-gold-300 transition">
+                        <i id="volume-icon" class="ph ph-speaker-high text-lg"></i>
+                    </button>
+                    <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.9" class="w-full" style="background: linear-gradient(to right, #DFB675 90%, #2B241D 90%);">
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Library, Permission Onboarding & Search -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            <!-- Search & Stats Header -->
+            <div class="glass-panel rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="relative flex-1">
+                    <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-bronze-400 text-lg"></i>
+                    <input type="text" id="search-input" placeholder="Search songs, artists, or filenames..." class="w-full bg-obsidian-950/80 border border-gold-400/20 focus:border-gold-400 rounded-2xl pl-10 pr-4 py-2.5 text-sm text-gold-100 placeholder-bronze-400 outline-none transition">
+                </div>
+                <div class="flex items-center justify-between sm:justify-end gap-2">
+                    <span id="track-count-badge" class="px-3 py-1.5 rounded-xl bg-obsidian-800 border border-gold-400/15 text-xs font-medium text-gold-300">
+                        0 Tracks
+                    </span>
+                    <button id="clear-library-btn" class="hidden px-3 py-1.5 rounded-xl bg-red-950/40 hover:bg-red-900/50 border border-red-500/20 text-xs text-red-300 transition">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Playlist / Permission Prompt Card -->
+            <div class="glass-panel rounded-3xl p-4 sm:p-6 flex-1 min-h-[380px] flex flex-col">
+                <!-- Empty State / Device Storage Permission Request -->
+                <div id="permission-empty-state" class="flex-1 flex flex-col items-center justify-center text-center py-8 px-4">
+                    <div class="w-20 h-20 rounded-3xl bg-obsidian-800 border border-gold-400/30 flex items-center justify-center mb-5 shadow-gold-sm animate-pulse-slow">
+                        <i class="ph-duotone ph-folder-lock text-4xl text-gold-400"></i>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-gold-100">Access Your Phone's Audio Files</h3>
+                    <p class="text-xs sm:text-sm text-bronze-400 max-w-md mt-2 leading-relaxed">
+                        Vojio plays music directly from your device storage with zero cloud uploads. Grant permission to scan a music folder or pick audio files from your phone.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center gap-3 mt-6 w-full max-w-md">
+                        <button id="grant-folder-btn" class="w-full sm:flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-obsidian-950 font-bold text-sm flex items-center justify-center gap-2 shadow-gold-sm transition active:scale-95">
+                            <i class="ph-bold ph-folder-open text-lg"></i>
+                            <span>Grant Folder Access</span>
+                        </button>
+                        <button id="pick-files-btn" class="w-full sm:flex-1 py-3.5 px-5 rounded-2xl bg-obsidian-800 hover:bg-obsidian-700 border border-gold-400/30 text-gold-200 font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                            <i class="ph ph-music-notes-plus text-lg text-gold-400"></i>
+                            <span>Select Audio Files</span>
+                        </button>
+                    </div>
+
+                    <p class="text-[11px] text-bronze-600 mt-4 flex items-center gap-1.5">
+                        <i class="ph-fill ph-shield-check text-gold-500"></i>
+                        Supports MP3, WAV, FLAC, AAC, OGG & M4A • 100% Private
+                    </p>
+                </div>
+
+                <!-- Tracklist Container -->
+                <div id="tracklist-container" class="hidden flex-col gap-2 overflow-y-auto max-h-[520px] pr-1">
+                    <!-- Dynamic track rows injected here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Hidden File Input Fallback for Mobile Browsers without Directory Picker -->
+    <input type="file" id="audio-file-input" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" multiple class="hidden">
+
+    <!-- Custom Toast / Message Notification (Replaces alert()) -->
+    <div id="toast-box" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div class="px-4 py-3 rounded-2xl bg-obsidian-800/95 border border-gold-400/40 text-gold-100 text-xs sm:text-sm font-medium shadow-2xl flex items-center gap-2.5 backdrop-blur-md">
+            <i id="toast-icon" class="ph-fill ph-info text-gold-400 text-lg"></i>
+            <span id="toast-message">Notification</span>
+        </div>
+    </div>
+
+    <!-- Home Screen Installation Guide Modal -->
+    <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-gold-400/30 shadow-2xl relative">
+            <button id="close-install-modal" 
